@@ -1,0 +1,16 @@
+# Executaveis e arquivos gerados pela compilacao
+*.exe
+*.o
+*.obj
+*.out
+output/
+bin/
+
+# Executaveis sem extensao (Linux/macOS)
+jogos/01-adivinhacao/adivinhacao
+jogos/02-forca/forca
+
+# Arquivos do editor / sistema
+.vscode/
+.DS_Store
+Thumbs.db

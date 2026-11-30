@@ -2,22 +2,37 @@
 #include <string.h>   // strlen
 #include <stdlib.h>   // srand, rand, exit
 #include <time.h>     // time
+#include <ctype.h>    // toupper, isalpha
 #include "forca.h"    // protótipos e constantes do jogo
 
 char palavrasecreta[tamanho_palavra];
-char chutes[26];
+char chutes[26];      // no máximo 26 letras diferentes (A-Z)
 int tentativas = 0;
 
-void abertura() {
+void abertura(void) {
     printf("/****************/\n");
     printf("/ Jogo de Forca */\n");
     printf("/****************/\n\n");
 }
 
-void chuta() {
+void chuta(void) {
     char chute;
     printf("Qual letra? ");
     scanf(" %c", &chute);
+
+    // as palavras estão em maiúsculo, então 'a' e 'A' contam como a mesma letra
+    chute = toupper(chute);
+
+    if(!isalpha(chute)) {
+        printf("Digite apenas letras!\n\n");
+        return;
+    }
+
+    // não deixa repetir letra (e garante que o vetor chutes nunca estoura)
+    if(jachutou(chute)) {
+        printf("Voce ja chutou a letra %c!\n\n", chute);
+        return;
+    }
 
     chutes[tentativas] = chute;
     tentativas++;
@@ -30,7 +45,7 @@ int jachutou(char letra) {
     return 0;
 }
 
-void desenhaforca() {
+void desenhaforca(void) {
     int erros = chuteserrados();
 
     printf("  _______       \n");
@@ -44,7 +59,8 @@ void desenhaforca() {
 
     printf("Voce ja deu %d chutes\n", tentativas);
 
-    for(int i = 0; i < strlen(palavrasecreta); i++) {
+    int tamanho = strlen(palavrasecreta);
+    for(int i = 0; i < tamanho; i++) {
         if(jachutou(palavrasecreta[i])) {
             printf("%c ", palavrasecreta[i]);
         } else {
@@ -54,15 +70,21 @@ void desenhaforca() {
     printf("\n");
 }
 
-void adicionapalavra() {
+void adicionapalavra(void) {
     char quer;
-    printf("Deseja adicionar uma nova palavra? (S/N)\n ");
+    printf("\nDeseja adicionar uma nova palavra? (S/N) ");
     scanf(" %c", &quer);
 
-    if(quer == 'S') {
+    if(toupper(quer) == 'S') {
         char novapalavra[tamanho_palavra];
         printf("Qual a nova palavra? ");
-        scanf("%s", novapalavra);
+        scanf("%19s", novapalavra);  // lê no máximo 19 letras (+ o '\0')
+
+        // salva sempre em maiúsculo, igual às outras palavras
+        int tamanho = strlen(novapalavra);
+        for(int i = 0; i < tamanho; i++) {
+            novapalavra[i] = toupper(novapalavra[i]);
+        }
 
         FILE *f = fopen("palavras.txt", "r+");
         if(f == 0){
@@ -81,10 +103,11 @@ void adicionapalavra() {
         fprintf(f, "\n%s", novapalavra);
 
         fclose(f);
+        printf("Palavra %s adicionada!\n", novapalavra);
     }
 }
 
-void escolhepalavra() {
+void escolhepalavra(void) {
     FILE *f = fopen("palavras.txt", "r");
     if(f == 0){
         printf("Erro ao abrir o banco de palavras\n");
@@ -98,24 +121,26 @@ void escolhepalavra() {
     int idx = rand() % qtd;
 
     for (int i = 0; i <= idx; i++) {
-        fscanf(f, "%s", palavrasecreta);
+        fscanf(f, "%19s", palavrasecreta);
     }
 
     fclose(f);
 }
 
-int ganhou() {
-    for(int i = 0; i < strlen(palavrasecreta); i++) {
+int ganhou(void) {
+    int tamanho = strlen(palavrasecreta);
+    for(int i = 0; i < tamanho; i++) {
         if(!jachutou(palavrasecreta[i])) return 0;
     }
     return 1;
 }
 
-int chuteserrados() {
+int chuteserrados(void) {
     int erros = 0;
+    int tamanho = strlen(palavrasecreta);
     for (int i = 0; i < tentativas; i++) {
         int existe = 0;
-        for (int j = 0; j < strlen(palavrasecreta); j++) {
+        for (int j = 0; j < tamanho; j++) {
             if (chutes[i] == palavrasecreta[j]){
                 existe = 1;
                 break;
@@ -126,7 +151,7 @@ int chuteserrados() {
     return erros;
 }
 
-int enforcou() {
+int enforcou(void) {
     return chuteserrados() >= 5;
 }
 
@@ -139,15 +164,16 @@ int main() {
         chuta();
     } while (!ganhou() && !enforcou());
 
-    if (ganhou()) {
-        desenhaforca();
-        printf("\nParabens, voce ganhou!\n");
-        printf("A palavra secreta eh %s", palavrasecreta);
+    desenhaforca();
 
-        
+    if (ganhou()) {
+        printf("\nParabens, voce ganhou!\n");
+        printf("A palavra secreta eh %s\n", palavrasecreta);
     } else {
-        printf("\nVoce perdeu! A palavra secreta era **%s**\n\n", palavrasecreta);
+        printf("\nVoce perdeu! A palavra secreta era **%s**\n", palavrasecreta);
     }
 
     adicionapalavra();
+
+    return 0;
 }

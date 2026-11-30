@@ -1,11 +1,16 @@
+#ifndef FORCA_H
+#define FORCA_H
+
 #define tamanho_palavra 20
 
-void abertura();
-void chuta();
-void desenhaforca();
-void escolhepalavra();
-int ganhou();
-int enforcou();
+void abertura(void);
+void chuta(void);
+void desenhaforca(void);
+void escolhepalavra(void);
+int ganhou(void);
+int enforcou(void);
 int jachutou(char letra);
-void adicionapalavra();
-int chuteserrados();
+void adicionapalavra(void);
+int chuteserrados(void);
+
+#endif
